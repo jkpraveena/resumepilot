@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumePilot AI — Career Assistant</title>
+    <!-- Google Fonts Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #0a0b10;
+            --bg-card: rgba(18, 20, 32, 0.65);
+            --border-neon: rgba(123, 97, 255, 0.25);
+            --glow-primary: rgba(123, 97, 255, 0.4);
+            --color-primary: #7b61ff;
+            --color-secondary: #00f2fe;
+            --color-success: #00e676;
+            --color-warning: #ffd600;
+            --color-danger: #ff1744;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(123, 97, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 254, 0.08) 0%, transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--color-primary) 70%, var(--color-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Glassmorphism Card styling */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-neon);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(123, 97, 255, 0.4);
+            box-shadow: 0 20px 50px rgba(123, 97, 255, 0.15);
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed rgba(123, 97, 255, 0.3);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(123, 97, 255, 0.02);
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--color-secondary);
+            background: rgba(0, 242, 254, 0.04);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+        }
+
+        .upload-zone i {
+            font-size: 3.5rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-zone:hover i {
+            transform: translateY(-5px) scale(1.05);
+            color: var(--color-secondary);
+        }
+
+        .upload-zone p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--color-secondary);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Inputs */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group label i {
+            color: var(--color-secondary);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(10, 11, 16, 0.8);
+            border: 1px solid var(--border-neon);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(123, 97, 255, 0.2);
+        }
+
+        /* Action Buttons */
+        .btn {
+            width: 100%;
+            padding: 1.1rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 15px rgba(123, 97, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 97, 255, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            background: rgba(123, 97, 255, 0.15);
+            color: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(123, 97, 255, 0.05);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Loader and Progress Steps */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(123, 97, 255, 0.1);
+            border-top-color: var(--color-secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 320px;
+            margin-top: 1rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .step i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .step.active {
+            color: var(--color-secondary);
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .step.done {
+            color: var(--color-success);
+        }
+
+        .step.done i {
+            color: var(--color-success);
+        }
+
+        /* HITL Modal / Interactive Box */
+        .hitl-container {
+            display: none;
+            border: 1px solid var(--color-primary);
+            background: rgba(123, 97, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hitl-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-secondary);
+        }
+
+        .hitl-desc {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin-bottom: 1.25rem;
+        }
+
+        .hitl-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .hitl-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--color-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .hitl-btn.confirm {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .hitl-btn.confirm:hover {
+            box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .hitl-btn.skip {
+            background: transparent;
+            color: var(--color-primary);
+        }
+
+        .hitl-btn.skip:hover {
+            background: rgba(123, 97, 255, 0.1);
+        }
+
+        /* Report Display */
+        .report-card {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .report-content {
+            background: rgba(10, 11, 16, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 600px;
+            line-height: 1.6;
+        }
+
+        /* Markdown rendering helper styles */
+        .report-content h1, .report-content h2, .report-content h3 {
+            color: var(--color-secondary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+
+        .report-content h1 {
+            border-bottom: 2px solid rgba(123, 97, 255, 0.2);
+            padding-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .report-content h2 {
+            font-size: 1.4rem;
+        }
+
+        .report-content h3 {
+            font-size: 1.1rem;
+        }
+
+        .report-content ul, .report-content ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .report-content p {
+            margin-bottom: 1rem;
+        }
+
+        .report-content strong {
+            color: white;
+            font-weight: 600;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Error block */
+        .error-message {
+            display: none;
+            background: rgba(255, 23, 68, 0.08);
+            border: 1px solid var(--color-danger);
+            color: #ff8a80;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ResumePilot AI</h1>
+            <p>Secure, Multi-Agent Resume Reviewer & Career Coach</p>
+        </header>
+
+        <!-- Error Message Alert -->
+        <div id="errorBox" class="error-message" style="display: none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="errorText">An error occurred during analysis.</span>
+        </div>
+
+        <!-- MAIN CONTROL CARD -->
+        <div class="card" id="mainCard">
+            <div id="uploadForm">
+                <!-- Dropzone -->
+                <div class="upload-zone" id="dropzone">
+                    <input type="file" id="fileInput" accept="application/pdf">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <p>Drag & Drop your resume PDF here</p>
+                    <span>or click to browse local files (PDF only, max 5MB)</span>
+                    <div class="file-info" id="fileInfo">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <span id="fileName">resume.pdf</span>
+                    </div>
+                </div>
+
+                <!-- Job Description Input -->
+                <div class="form-group">
+                    <label for="jobDesc">
+                        <i class="fa-solid fa-briefcase"></i> Job Description (Optional)
+                    </label>
+                    <textarea id="jobDesc" placeholder="Paste the job description or requirements here to run keyword optimization and job-matching analysis..."></textarea>
+                </div>
+
+                <!-- Action button -->
+                <button class="btn" id="btnAnalyze" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Resume
+                </button>
+            </div>
+
+            <!-- LOADING SCREEN -->
+            <div class="loading-container" id="loadingContainer">
+                <div class="spinner"></div>
+                <h3 id="loadingTitle">Processing Resume</h3>
+                <div class="steps" id="steps">
+                    <div class="step" id="step-0"><i class="fa-solid fa-shield-halved"></i> Security Checkpoint Scan</div>
+                    <div class="step" id="step-1"><i class="fa-solid fa-signature"></i> Parsing Sections & Layout</div>
+                    <div class="step" id="step-2"><i class="fa-solid fa-chart-line"></i> Keyword Density Match</div>
+                    <div class="step" id="step-3"><i class="fa-solid fa-spell-check"></i> Copyediting & Grammar check</div>
+                    <div class="step" id="step-4"><i class="fa-solid fa-circle-question"></i> Awaiting job match approval</div>
+                    <div class="step" id="step-5"><i class="fa-solid fa-file-contract"></i> Generating Coach Report</div>
+                </div>
+            </div>
+
+            <!-- HITL PROMPT BOX -->
+            <div class="hitl-container" id="hitlContainer">
+                <div class="hitl-title">
+                    <i class="fa-solid fa-circle-info"></i> User Review Required
+                </div>
+                <div class="hitl-desc" id="hitlDesc">
+                    A job description was provided. Would you like to run job matching analysis?
+                </div>
+                <div class="hitl-buttons">
+                    <button class="hitl-btn confirm" id="btnConfirmHitl">Yes, Match Job</button>
+                    <button class="hitl-btn skip" id="btnSkipHitl">No, Skip Matching</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORT CARD -->
+        <div class="card report-card" id="reportCard">
+            <div class="report-header">
+                <h2>Analysis Feedback Report</h2>
+                <button class="btn-reset" id="btnReset"><i class="fa-solid fa-rotate-left"></i> Test Another Resume</button>
+            </div>
+            <div class="report-content" id="reportContent">
+                <!-- Content gets rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Script for interaction -->
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const btnAnalyze = document.getElementById('btnAnalyze');
+        const jobDesc = document.getElementById('jobDesc');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingContainer = document.getElementById('loadingContainer');
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        
+        const hitlContainer = document.getElementById('hitlContainer');
+        const btnConfirmHitl = document.getElementById('btnConfirmHitl');
+        const btnSkipHitl = document.getElementById('btnSkipHitl');
+        
+        const reportCard = document.getElementById('reportCard');
+        const reportContent = document.getElementById('reportContent');
+        const mainCard = document.getElementById('mainCard');
+        const btnReset = document.getElementById('btnReset');
+
+        let selectedFile = null;
+        let currentSessionId = null;
+
+        // File Selection Handlers
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file && file.type === 'application/pdf') {
+                selectedFile = file;
+                fileName.innerText = file.name;
+                fileInfo.style.display = 'flex';
+                btnAnalyze.disabled = false;
+                errorBox.style.display = 'none';
+            } else {
+                selectedFile = null;
+                fileInfo.style.display = 'none';
+                btnAnalyze.disabled = true;
+                showError("Please upload a valid PDF document.");
+            }
+        }
+
+        function showError(msg) {
+            errorText.innerText = msg;
+            errorBox.style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Active steps updating
+        function setStepState(stepNum, state) {
+            const step = document.getElementById(`step-${stepNum}`);
+            if (!step) return;
+            step.className = 'step';
+            if (state === 'active') {
+                step.classList.add('active');
+            } else if (state === 'done') {
+                step.classList.add('done');
+            }
+        }
+
+        // Parse markdown text simply to HTML
+        function renderMarkdown(md) {
+            let html = md
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^\- (.*$)/gim, '<li>$1</li>');
+                
+            // Wrap loose list items in ul tags
+            html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
+            html = html.replace(/<\/ul>\s*<ul>/g, ''); // cleanup duplicate gaps
+            
+            // replace double returns with paragraphs
+            html = html.split('\n\n').map(p => {
+                if (!p.trim().startsWith('<h') && !p.trim().startsWith('<ul')) {
+                    return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+                }
+                return p;
+            }).join('');
+
+            return html;
+        }
+
+        // Perform Initial PDF Analysis
+        btnAnalyze.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // Transition UI
+            uploadForm.style.display = 'none';
+            loadingContainer.style.display = 'flex';
+            errorBox.style.display = 'none';
+            
+            // Start process tracking visualizer
+            setStepState(0, 'active');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('job_description', jobDesc.value);
+
+            try {
+                // Simulate workflow delays for visual appeal
+                const runTimer = (s, next) => setTimeout(() => { setStepState(s, 'done'); setStepState(next, 'active'); }, (s + 1) * 900);
+                runTimer(0, 1);
+                runTimer(1, 2);
+                runTimer(2, 3);
+                runTimer(3, 4);
+
+                const response = await fetch('/analyze_pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to analyze resume.");
+                }
+
+                currentSessionId = data.session_id;
+
+                if (data.status === 'paused') {
+                    // Show HITL prompt
+                    setTimeout(() => {
+                        setStepState(4, 'active');
+                        loadingContainer.style.display = 'none';
+                        hitlContainer.style.display = 'block';
+                    }, 4000);
+                } else if (data.status === 'completed') {
+                    setStepState(4, 'done');
+                    setStepState(5, 'done');
+                    showReport(data.report);
+                } else if (data.status === 'blocked') {
+                    showError(data.message);
+                    resetUI();
+                }
+            } catch (err) {
+                showError(err.message);
+                resetUI();
+            }
+        });
+
+        // HITL confirm handler
+        btnConfirmHitl.addEventListener('click', () => submitHitlResponse("yes"));
+        btnSkipHitl.addEventListener('click', () => submitHitlResponse("no"));
+
+        async function submitHitlResponse(answer) {
+            hitlContainer.style.display = 'none';
+            loadingContainer.style.display = 'flex';
+            setStepState(4, 'done');
+            setStepState(5, 'active');
+            
+            try {
+                const response = await fetch('/resume_session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: currentSessionId,
+                        response: answer
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to resume session.");
+                }
+
+                setStepState(5, 'done');
+                showReport(data.report);
+            } catch (err) {
+                showError(err.message);
+                resetUI();
+            }
+        }
+
+        function showReport(markdown) {
+            mainCard.style.display = 'none';
+            reportCard.style.display = 'block';
+            reportContent.innerHTML = renderMarkdown(markdown);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetUI() {
+            uploadForm.style.display = 'block';
+            loadingContainer.style.display = 'none';
+            hitlContainer.style.display = 'none';
+            
+            // reset visual steps
+            for (let i = 0; i <= 5; i++) {
+                const step = document.getElementById(`step-${i}`);
+                if (step) step.className = 'step';
+            }
+        }
+
+        btnReset.addEventListener('click', () => {
+            resetUI();
+            mainCard.style.display = 'block';
+            reportCard.style.display = 'none';
+            fileInput.value = '';
+            selectedFile = null;
+            btnAnalyze.disabled = true;
+            fileInfo.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

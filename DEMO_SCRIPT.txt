@@ -1,0 +1,45 @@
+[0:00 — HOOK]
+Hello everyone. Every year, job applicants submit millions of resumes, only to have them filtered out by automated tracking systems before a human recruiter even looks at them. Today, I am excited to demonstrate ResumePilot AI, an intelligent, multi-agent career assistant designed to solve this problem securely.
+
+(pause)
+
+[0:20 — WHAT IT IS]
+ResumePilot AI is built on the Google ADK framework. It organizes four specialized LLM sub-agents to parse resumes, analyze ATS keyword overlap, check writing style, and tailoring recommendations.
+
+(pause)
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see on the banner here, ResumePilot is built with three main pillars in mind: Automation, Security, and Intelligence. It transforms raw resume texts into actionable recruiter-level feedback reports instantly.
+
+(pause)
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's take a look at the system architecture. When a resume is submitted, it enters our Security Checkpoint node first, which filters out prompt injections and scrubs sensitive PII like emails and phone numbers. 
+
+Once approved, the scrubbed content is routed to the Resume Parser agent, which breaks it down into standard sections. This flows into the ATS Analyzer and Grammar Writer agents in sequence. Both of these agents communicate with our Model Context Protocol, or MCP, server to calculate keyword density and detect weak verbs.
+
+If a job description is provided, the graph reaches a Human-in-the-loop decision node. The workflow pauses and prompts the user in the UI, asking if they would like to proceed with a full job matching comparison. If confirmed, the Job Matcher agent runs to calculate a fit score and provide tailoring recommendations. Finally, the outputs are compiled by the Report Generator into a clean markdown document.
+
+(pause)
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's see this in action. I'll paste a simple resume block into the playground input: "Jane Smith. software engineer. python, git. was developed by me." I will also include a job description searching for Python, Git, and Docker.
+
+When I run it, notice the audit logs showing up in the terminal. The security checkpoint redacts Jane's email and checks for overrides.
+
+Now, look at the screen: the workflow has paused at the "confirm_job_match" gate, asking me to type 'yes' or 'no'. I'll type 'yes' and hit submit.
+
+The execution resumes, calling the Job Matcher agent, and generates this detailed career coach report. It highlights identified skills, flags the weak verb "was developed by", and suggests replacing it with strong verbs like "Architected" or "Developed". It also warns us that "Docker" is a missing keyword, giving us a clear checklist.
+
+(pause)
+
+[3:00 — SECURITY & MCP]
+This entire workflow runs locally and securely. The security checkpoint guarantees no sensitive PII is leaked to remote LLM endpoints, and it prevents injection hacks. Our custom MCP tools ensure the analysis remains grounded and precise, eliminating LLM hallucinations when calculating matching keyword counts.
+
+(pause)
+
+[3:30 — IMPACT / CLOSE]
+ResumePilot AI gives applicants the immediate, actionable feedback they need to bypass hiring filters and land interviews, while keeping their personal data safe. Thank you!
